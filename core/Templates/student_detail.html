@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Node Meta Data (Profile) -->
+    <div class="col-lg-4">
+        <div class="cyber-card p-4 text-center animate-float">
+            <div class="mb-4 position-relative d-inline-block">
+                <div class="display-1 text-cyan mb-3">
+                    <i class="bi bi-person-bounding-box"></i>
+                </div>
+                {% if student.status == 'Active' %}
+                    <span class="position-absolute top-0 end-0 translate-middle p-2 bg-success border border-light rounded-circle" title="Connection Active"></span>
+                {% endif %}
+            </div>
+            
+            <h2 class="fw-bold text-white mb-1">{{ student.name }}</h2>
+            <p class="text-dim small mb-4" style="font-family: monospace;">UUID: {{ student.register_number }}</p>
+
+            <div class="d-flex justify-content-center gap-2 mb-4">
+                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill px-3">{{ student.department }}</span>
+                {% if student.status == 'Active' %}
+                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-3">NODE_ONLINE</span>
+                {% else %}
+                    <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 rounded-pill px-3">NODE_OFFLINE</span>
+                {% endif %}
+            </div>
+
+            <div class="text-start mb-4 border-top border-bottom border-white border-opacity-10 py-4">
+                <div class="mb-3">
+                    <label class="text-dim small text-uppercase fw-bold mb-1">Access Email</label>
+                    <div class="text-white small">{{ student.email }}</div>
+                </div>
+                <div class="mb-3">
+                    <label class="text-dim small text-uppercase fw-bold mb-1">Deployment Batch</label>
+                    <div class="text-white small">{{ student.course }} | {{ student.batch }}</div>
+                </div>
+            </div>
+
+            <div class="d-grid gap-2">
+                <a href="{% url 'update_student' student.pk %}" class="btn btn-cyber">Modify Matrix Data</a>
+                <a href="{% url 'student_list' %}" class="btn btn-outline-light border-0 text-dim small">Return to Hub</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Achievement Matrix -->
+    <div class="col-lg-8">
+        <div class="cyber-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-5">
+                <div>
+                    <h4 class="text-white fw-bold mb-0">Achievement Protocol</h4>
+                    <p class="text-dim small mb-0">Verified performance records for this node.</p>
+                </div>
+                <a href="{% url 'add_achievement' student.pk %}" class="btn btn-cyber btn-sm">
+                    <i class="bi bi-plus-lg me-1"></i> Register Protocol
+                </a>
+            </div>
+
+            {% if student.achievements.all %}
+            <div class="table-responsive">
+                <table class="table table-cyber align-middle">
+                    <thead>
+                        <tr>
+                            <th class="ps-3">PROTOCOL TITLE</th>
+                            <th>CATEGORY</th>
+                            <th>TIMESTAMP</th>
+                            <th>AUTH STATUS</th>
+                            <th class="text-end pe-3">ACTIONS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for achievement in student.achievements.all %}
+                        <tr class="matrix-row">
+                            <td class="ps-3 fw-bold text-neon-purple">{{ achievement.title }}</td>
+                            <td><span class="text-cyan small fw-bold">{{ achievement.category }}</span></td>
+                            <td class="text-muted-violet small">{{ achievement.date }}</td>
+                            <td>
+                                {% if achievement.status == "Approved" %}
+                                    <span class="text-success small fw-bold"><i class="bi bi-patch-check-fill me-1"></i>VERIFIED</span>
+                                {% elif achievement.status == "Rejected" %}
+                                    <span class="text-danger small fw-bold"><i class="bi bi-patch-exclamation-fill me-1"></i>DENIED</span>
+                                {% else %}
+                                    <span class="text-warning small fw-bold"><i class="bi bi-hourglass-split me-1"></i>PENDING</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end pe-3">
+                                <div class="dropdown">
+                                    <button class="btn btn-link text-dim p-0" type="button" data-bs-toggle="dropdown">
+                                        <i class="bi bi-three-dots-vertical"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-dark shadow border-0" style="background: var(--bg-deep); border: 1px solid var(--glass-border) !important;">
+                                        {% if achievement.proof %}
+                                            <li><a class="dropdown-item py-2" href="{{ achievement.proof.url }}" target="_blank"><i class="bi bi-file-earmark-text me-2"></i>View Data Proof</a></li>
+                                        {% endif %}
+                                        <li><a class="dropdown-item py-2" href="{% url 'update_achievement' achievement.pk %}"><i class="bi bi-pencil me-2"></i>Edit Record</a></li>
+                                        <li><a class="dropdown-item py-2 text-danger" href="{% url 'delete_achievement' achievement.pk %}"><i class="bi bi-trash me-2"></i>Wipe Record</a></li>
+                                        <li><hr class="dropdown-divider bg-white opacity-10"></li>
+                                        <li><a class="dropdown-item py-2 text-success" href="{% url 'update_achievement_status' achievement.pk 'Approved' %}">Authorize</a></li>
+                                        <li><a class="dropdown-item py-2 text-warning" href="{% url 'update_achievement_status' achievement.pk 'Rejected' %}">Revoke</a></li>
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <div class="mb-4 text-dim opacity-25">
+                        <i class="bi bi-database-exclamation display-1"></i>
+                    </div>
+                    <h5 class="text-dim">Achievement cache is empty.</h5>
+                    <p class="small text-dim mb-4">Initialize a performance protocol to populate the matrix.</p>
+                    <a href="{% url 'add_achievement' student.pk %}" class="btn btn-outline-cyan btn-sm px-4">Initialize Protocol</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

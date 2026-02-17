@@ -1,0 +1,239 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row g-4 mb-5">
+    <div class="col-12 mb-4">
+        <div class="d-flex align-items-center mb-3">
+            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-3 py-2 rounded-pill small fw-bold">SYSTEM ACTIVE</span>
+            <span class="ms-3 text-dim small">INTELLIGENCE HUB v2.0.4</span>
+        </div>
+        <h1 class="display-3 fw-bold text-white mb-2" style="letter-spacing: -2px;">Core Dashboard</h1>
+        <p class="text-dim fs-5">Real-time student matrix analytics and directory.</p>
+    </div>
+
+    <!-- AI Stat Cards (Calculated via JS) -->
+    <div class="col-lg-3 col-md-6">
+        <div class="cyber-card p-4 h-100 animate-float">
+            <div class="d-flex justify-content-between mb-3">
+                <i class="bi bi-people text-cyan fs-3"></i>
+                <span class="text-dim small">MATRIX TOTAL</span>
+            </div>
+            <h2 class="display-5 fw-bold text-white mb-0">{{ total_students }}</h2>
+            <div class="mt-3 progress" style="height: 4px; background: rgba(255,255,255,0.05);">
+                <div class="progress-bar bg-cyan" style="width: 100%"></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <div class="cyber-card p-4 h-100 animate-float" style="animation-delay: 0.2s;">
+            <div class="d-flex justify-content-between mb-3">
+                <i class="bi bi-shield-check text-success fs-3"></i>
+                <span class="text-dim small">ACTIVE NODES</span>
+            </div>
+            <h2 id="active-count" class="display-5 fw-bold text-success mb-0">...</h2>
+            <div class="mt-3 progress" style="height: 4px; background: rgba(255,255,255,0.05);">
+                <div id="active-progress" class="progress-bar bg-success" style="width: 0%"></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <div class="cyber-card p-4 h-100 animate-float" style="animation-delay: 0.4s;">
+            <div class="d-flex justify-content-between mb-3">
+                <i class="bi bi-shield-slash text-danger fs-3"></i>
+                <span class="text-dim small">INACTIVE NODES</span>
+            </div>
+            <h2 id="inactive-count" class="display-5 fw-bold text-danger mb-0">...</h2>
+            <div class="mt-3 progress" style="height: 4px; background: rgba(255,255,255,0.05);">
+                <div id="inactive-progress" class="progress-bar bg-danger" style="width: 0%"></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <div class="cyber-card p-4 h-100 animate-float" style="animation-delay: 0.6s;">
+            <div class="d-flex justify-content-between mb-3">
+                <i class="bi bi-trophy text-purple fs-3"></i>
+                <span class="text-dim small">ACHIEVEMENTS</span>
+            </div>
+            <h2 class="display-5 fw-bold text-purple mb-0">124</h2>
+            <div class="mt-3 progress" style="height: 4px; background: rgba(255,255,255,0.05);">
+                <div class="progress-bar bg-purple" style="width: 75%"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AI Analytics Row -->
+<div class="row g-4 mb-5">
+    <div class="col-lg-8">
+        <div class="cyber-card p-4 h-100">
+            <h5 class="text-white mb-4 fw-bold"><i class="bi bi-activity me-2 text-cyan"></i>Achievement Category Delta</h5>
+            <div style="height: 350px; position: relative;">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="cyber-card p-4 h-100">
+            <h5 class="text-white mb-4 fw-bold"><i class="bi bi-pie-chart me-2 text-purple"></i>Status Distribution</h5>
+            <div style="height: 350px; position: relative;" class="d-flex align-items-center justify-content-center">
+                <canvas id="distChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Data Matrix Table -->
+<div class="cyber-card p-4 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-4">
+        <div>
+            <h3 class="fw-bold text-white mb-1">Student Matrix</h3>
+            <p class="text-dim small mb-0">Full directory access and administrative controls.</p>
+        </div>
+        
+        <div class="d-flex gap-3 align-items-center flex-grow-1 justify-content-md-end">
+            <form class="d-flex position-relative flex-grow-1" method="get" style="max-width: 400px;">
+                <input class="form-control form-cyber ps-4" type="search" placeholder="Query name..." aria-label="Search" name="q" value="{{ request.GET.q|default:'' }}">
+                <button class="btn btn-link position-absolute end-0 top-50 translate-middle-y text-cyan pe-3" type="submit">
+                    <i class="bi bi-search"></i>
+                </button>
+            </form>
+            <a class="btn btn-cyber" href="{% url 'add_student' %}">
+                <i class="bi bi-person-plus-fill me-2"></i>Register Student
+            </a>
+        </div>
+    </div>
+
+    {% if students %}
+    <div class="table-responsive">
+        <table class="table table-cyber align-middle">
+            <thead>
+                <tr>
+                    <th class="ps-3">NODE NAME</th>
+                    <th>IDENTIFIER</th>
+                    <th>CONNECTIVITY</th>
+                    <th class="text-end pe-3">PROTOCOLS</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for student in students %}
+                <tr class="student-row matrix-row" data-status="{{ student.status }}">
+                    <td class="ps-3 fs-6 text-neon-purple fw-bold">{{ student.name }}</td>
+                    <td>
+                        <div class="d-flex flex-column">
+                            <span class="text-muted-violet small" style="font-family: monospace;">{{ student.email }}</span>
+                            <span class="text-cyan small fw-bold mt-1">{{ student.register_number }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        {% if student.status == 'Active' %}
+                            <span class="badge badge-glow-success rounded-pill px-3 py-2 fw-normal">ONLINE_MATRIX</span>
+                        {% else %}
+                            <span class="badge badge-glow-danger rounded-pill px-3 py-2 fw-normal">OFFLINE_NODE</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end pe-3">
+                        <div class="btn-group">
+                            <a class="btn btn-sm btn-neon-outline me-2" href="{% url 'student_detail' student.pk %}">View</a>
+                            <a class="btn btn-sm btn-outline-warning rounded-pill px-3 me-2" style="border-color: rgba(255, 193, 7, 0.3);" href="{% url 'update_student' student.pk %}">Edit</a>
+                            <a class="btn btn-sm btn-outline-danger rounded-pill px-3" style="border-color: rgba(220, 53, 69, 0.3);" href="{% url 'delete_student' student.pk %}">Wipe</a>
+                        </div>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-cloud-slash text-dim display-1 mb-4"></i>
+            <h4 class="text-dim">Zero results in data matrix.</h4>
+            <a href="{% url 'student_list' %}" class="btn btn-outline-cyan mt-3">Reset Query</a>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Dashboard Logic Script -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Calculate Stats from DOM
+        const rows = document.querySelectorAll('.student-row');
+        let active = 0, inactive = 0;
+        
+        rows.forEach(row => {
+            const status = row.getAttribute('data-status');
+            if (status === 'Active') active++;
+            else if (status === 'Inactive') inactive++;
+        });
+
+        const total = rows.length;
+        document.getElementById('active-count').innerText = active;
+        document.getElementById('inactive-count').innerText = inactive;
+        
+        if (total > 0) {
+            document.getElementById('active-progress').style.width = (active / total * 100) + '%';
+            document.getElementById('inactive-progress').style.width = (inactive / total * 100) + '%';
+        }
+
+        // --- Charts Configuration ---
+        const themeColors = {
+            purple: '#a855f7',
+            blue: '#3b82f6',
+            cyan: '#06b6d4',
+            success: '#22c55e',
+            danger: '#ef4444',
+            grid: 'rgba(255,255,255,0.05)'
+        };
+
+        // Category Area Chart
+        const ctx1 = document.getElementById('categoryChart').getContext('2d');
+        new Chart(ctx1, {
+            type: 'line',
+            data: {
+                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6'],
+                datasets: [{
+                    label: 'Academic Performance',
+                    data: [65, 59, 80, 81, 56, 95],
+                    borderColor: themeColors.cyan,
+                    backgroundColor: 'rgba(6, 182, 212, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: themeColors.cyan,
+                    pointHoverRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { grid: { color: themeColors.grid }, ticks: { color: '#64748b' } },
+                    x: { grid: { display: false }, ticks: { color: '#64748b' } }
+                }
+            }
+        });
+
+        // Distribution Donut
+        const ctx2 = document.getElementById('distChart').getContext('2d');
+        new Chart(ctx2, {
+            type: 'doughnut',
+            data: {
+                labels: ['Active', 'Inactive'],
+                datasets: [{
+                    data: [active, inactive],
+                    backgroundColor: [themeColors.success, themeColors.danger],
+                    borderWidth: 0,
+                    hoverOffset: 20
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '80%',
+                plugins: {
+                    legend: { position: 'bottom', labels: { color: '#fff', padding: 20 } }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container" style="max-width: 900px;">
+    <div class="cyber-card p-4 p-md-5">
+        <h2 class="text-center mb-3 text-neon-purple fw-bold">
+            {% if form.instance.pk %}
+                Edit Achievement Protocol
+            {% else %}
+                Initialize Achievement Protocol
+            {% endif %}
+        </h2>
+        <p class="text-center text-muted mb-5 small text-uppercase">Node Performance Verification Matrix</p>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-9">
+
+            <div class="card shadow-lg border-0 rounded-4 p-4"
+                 style="background: rgba(255,255,255,0.04); backdrop-filter: blur(14px);">
+
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <div class="row g-4">
+
+                        <!-- Title -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold text-uppercase small">
+                                Protocol Title
+                            </label>
+                            {{ form.title }}
+                            <div class="text-danger small mt-1">
+                                {{ form.title.errors }}
+                            </div>
+                        </div>
+
+                        <!-- Category -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold text-uppercase small">
+                                Category
+                            </label>
+                            {{ form.category }}
+                            <div class="text-danger small mt-1">
+                                {{ form.category.errors }}
+                            </div>
+                        </div>
+
+                        <!-- Event Date -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold text-uppercase small">
+                                Event Date
+                            </label>
+                            {{ form.date }}
+                            <div class="text-danger small mt-1">
+                                {{ form.date.errors }}
+                            </div>
+                        </div>
+
+                        <!-- Proof -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold text-uppercase small">
+                                Proof Attachment
+                            </label>
+                            {{ form.proof }}
+                            <div class="text-danger small mt-1">
+                                {{ form.proof.errors }}
+                            </div>
+                        </div>
+
+                        <!-- Status -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold text-uppercase small">
+                                Authorization Status
+                            </label>
+                            {{ form.status }}
+                            <div class="text-danger small mt-1">
+                                {{ form.status.errors }}
+                            </div>
+                        </div>
+
+                        <!-- Description (Full Width) -->
+                        <div class="col-12">
+                            <label class="form-label fw-semibold text-uppercase small">
+                                Protocol Description
+                            </label>
+                            {{ form.description }}
+                            <div class="text-danger small mt-1">
+                                {{ form.description.errors }}
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="d-flex justify-content-between align-items-center mt-5 pt-4 border-top border-secondary-subtle">
+                        <a href="{% url 'student_detail' student.pk %}"
+                           class="btn btn-outline-light rounded-pill px-4">
+                            Abort Protocol
+                        </a>
+
+                        <button type="submit"
+                                class="btn btn-primary rounded-pill px-5">
+                            Save Achievement
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+    </div>
+</div>
+{% endblock %}
